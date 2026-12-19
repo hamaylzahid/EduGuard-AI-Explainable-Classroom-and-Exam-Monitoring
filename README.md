@@ -1,480 +1,518 @@
-﻿# EduGuard AI
-http://127.0.0.1:8000/frontend/index.html
-.\venv\Scripts\Activate
-$env:DEBUG="true"
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+<div align="center">
+
+# EduGuard AI
+### Explainable Smart Classroom and Examination Monitoring System
+
+**An integrated AI-powered monitoring platform combining pose-primary temporal behaviour analysis, object detection, evidence-based risk assessment, IUB policy-grounded RAG explanations, face-recognition attendance, and human-in-the-loop review.**
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLO11-111F68)](https://www.ultralytics.com/)
+[![ByteTrack](https://img.shields.io/badge/Tracking-ByteTrack-blue)]()
+[![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Computer Vision](https://img.shields.io/badge/AI-Computer_Vision-6C5CE7)]()
+[![RAG](https://img.shields.io/badge/Explainability-Policy--Grounded_RAG-8E44AD)]()
+
+**Research Project · Software Engineering · Artificial Intelligence · Computer Vision · Explainable AI**
+
+Developed at **The Islamia University of Bahawalpur (IUB), Pakistan**  
+Department of Artificial Intelligence
 
 
-EduGuard AI is an explainable classroom and examination monitoring platform for a final-year project. It combines a FastAPI backend, a browser dashboard, computer-vision inference, temporal behavior reasoning, risk events, evidence capture, attendance recognition, and CSV reporting.
+</div>
 
-The system is decision support for teachers and invigilators. It surfaces observations and evidence for human review. It does not decide that a student cheated, and a risk event must not be treated as a disciplinary verdict.
+---
 
-## Current status
+## Abstract
 
-The repository contains a working end-to-end development build with:
+Classroom and examination monitoring is a complex visual understanding problem. Identifying a student's posture or detecting an object is not sufficient to determine what is happening in a learning environment. Meaningful monitoring requires persistent student tracking, temporal behaviour analysis, object-to-person association, institutional context, traceable evidence, and human oversight.
 
-- JWT registration, login, owner-scoped records, and authenticated read-only developer diagnostics.
-- Monitoring sessions for uploaded videos and live camera input.
-- Classroom Mode and Exam Mode with mode-specific behavior and risk policy rules.
-- Pose-primary monitoring with object detection, ByteTrack tracking, identity association, temporal smoothing, canonical behavior state, risk scoring, event deduplication, and evidence snapshots.
-- Annotated output video generation for uploaded-video sessions.
-- WebSocket updates for live session state, alerts, annotated frames, and completion.
-- Separate attendance workflows for student enrollment, face embeddings, image identification, live attendance, video attendance, history, and CSV export.
-- Classes, session history, reports, alerts, settings, and a developer observability page.
-- Three explicit CPU analysis profiles. The timings below are the current observed timings supplied during project testing; they are not a hardware-independent benchmark.
+**EduGuard AI** is an integrated smart classroom and examination monitoring platform developed to address these requirements. Its monitoring pipeline uses a fine-tuned YOLO11 pose model with ByteTrack to estimate human pose and maintain student tracks across video frames. A pose-primary temporal behaviour engine analyses posture and movement, while a dedicated object detector identifies classroom objects and associates them with nearby students. An explicit, mode-aware risk policy evaluates sustained or relevant observations and generates reviewable events with captured visual evidence.
 
-| Profile | Pose schedule | Object schedule | Inference dimension | Intended use | Observed run time |
-| --- | ---: | ---: | ---: | --- | ---: |
-| `fast_cpu` | Every 3rd frame | Every 8th frame | 416 px | Quick preview and low-power CPU | About 70 seconds |
-| `balanced_cpu` | Every 2nd frame | Every 5th frame | 640 px | Normal sessions | About 120 seconds |
-| `high_accuracy` | Every frame | Every frame | 768 px | Final evidence and best recall | About 330 seconds |
+A key contribution is the integration of **Retrieval-Augmented Generation grounded in IUB and relevant HEC policy sources**. Instead of allowing a language model to determine whether misconduct has occurred, the system first evaluates observations through its deterministic risk rules. The RAG explanation layer then retrieves applicable policy context and produces a structured explanation covering the evidence, applicable policy, reasoning, and recommended review action. When an LLM provider is unavailable, a deterministic explanation fallback is used.
 
-The measured ordering is expected: `fast_cpu` should generally finish first, `balanced_cpu` should trade speed for quality, and `high_accuracy` should be the slowest. Runtime depends on video length, resolution, CPU, model weights, storage, and background processes. Do not present the three times as universal performance claims.
+The platform also includes face-recognition attendance using SCRFD and ArcFace, uploaded-video and live-camera monitoring, a React-based teacher workspace, a developer console, reporting, audit logging, and immutable human review records. EduGuard AI is designed as a decision-support system: it identifies events that may require attention, but the final interpretation remains with the human reviewer.
 
-## Product areas
+## At a Glance
 
-### Monitoring
+| Area | Implementation |
+|---|---|
+| Monitoring modes | Classroom Mode and Exam Mode |
+| Video input | Uploaded video and live webcam |
+| Pose estimation | Fine-tuned YOLO11m-pose |
+| Multi-person tracking | ByteTrack |
+| Object detection | EduGuard-OD-v1 |
+| Behaviour analysis | Pose-primary temporal engine and supplementary classifier |
+| Risk assessment | Deterministic, mode-aware temporal policy |
+| Explainability | IUB/HEC policy-grounded RAG |
+| Face recognition | SCRFD and ArcFace |
+| Backend | Python, FastAPI, SQLAlchemy |
+| Frontend | React 19, JavaScript/JSX, HTML, CSS |
+| Database | SQLite |
+| Human oversight | Evidence-backed, immutable teacher reviews |
 
-1. Create a session from New Analysis.
-2. Choose uploaded video or live camera.
-3. Choose Classroom Mode or Exam Mode.
-4. Select `fast_cpu`, `balanced_cpu`, or `high_accuracy`.
-5. Choose an optional class and session name.
-6. Start processing and review the dashboard, student states, alerts, timeline, evidence, and final report.
+## 1. The Problem and Research Motivation
 
-Classroom Mode emphasizes engagement states such as Focused, Writing, Raising Hand, Looking Away, and Group Interaction. Exam Mode preserves its existing integrity rules, including immediate HIGH alerts for valid Turning Around and associated phone detections. Mode rules are implemented in the backend and must not be re-created in the frontend.
+Automated classroom monitoring systems can identify people, objects, or isolated actions, but these detections do not necessarily explain the context or significance of an observed event. A phone detected near a student, for example, is not automatically proof of phone usage or misconduct. Similarly, a student looking away or changing posture should not independently trigger a disciplinary conclusion.
 
-### Attendance
+EduGuard AI approaches the problem as a connected perception, reasoning, and review workflow:
 
-Attendance is deliberately separate from monitoring. Its data model and service do not write monitoring tracks, behavior labels, risk events, or monitoring model state.
+- **Who is being observed?** Persistent tracking associates observations with a consistent anonymous student track.
+- **What is happening?** Pose estimation, temporal behaviour analysis, and object detection provide complementary visual evidence.
+- **Does it require attention?** A configurable risk policy evaluates behaviour, persistence, object evidence, and monitoring mode.
+- **Which institutional rules are relevant?** Policy retrieval connects an event with applicable IUB/HEC sources.
+- **What should happen next?** A structured explanation supports a teacher's review without making an automated disciplinary decision.
 
-- Register students with an ID, name, class or section, and reference photo.
-- Store face embeddings through the attendance-only face engine.
-- Identify one or more students from an image.
-- Confirm attendance manually after reviewing recognition results.
-- Run live-camera attendance or background video attendance.
-- Review present, not-seen, unknown, and low-confidence records.
-- Export an owner-scoped CSV report.
-- Delete biometric data while preserving attendance history.
+The central research and engineering objective is to move beyond isolated visual predictions towards **context-aware, explainable, evidence-supported monitoring with human oversight**.
 
-The attendance model contract is local SCRFD plus ArcFace through InsightFace/ONNX Runtime when the required model directory and dependencies are available. If the engine is unavailable, the API reports that state and does not fabricate identities or attendance records.
-
-### Developer observability
-
-`developer.html` exposes read-only runtime diagnostics to every signed-in user. It presents API and database status, environment, configured LLM providers, model registry, processing profile, model paths, architecture, and runtime readiness. It remains protected by JWT authentication and must not be made public or used as an unauthenticated health endpoint.
-
-The architecture diagram is maintained in [docs/EDUGUARD_AI_ARCHITECTURE.md](docs/EDUGUARD_AI_ARCHITECTURE.md). It is a Mermaid diagram of browser sources, FastAPI, inference, risk, evidence, attendance, reports, and persistence.
-
-## System architecture
-
-```text
-Browser HTML/CSS/JS
-  |  JWT-authenticated REST and WebSocket calls
-  v
-FastAPI routes
-  |-- auth, classes, sessions, events, reports, attendance, RAG
-  |-- live camera frame endpoint
-  |-- WebSocket session updates
-  v
-Session orchestrator
-  |-- decode and resize frame
-  |-- pose estimation (person/keypoints)
-  |-- object detection (phone and configured objects)
-  |-- ByteTrack tracking
-  |-- identity association and track confirmation
-  |-- canonical behavior state and temporal smoothing
-  |-- mode-aware risk policy and event deduplication
-  v
-Evidence, database, output video, attendance records, CSV reports
-```
-
-### Model responsibilities
-
-| Component | Responsibility |
-| --- | --- |
-| YOLO11 Pose | Primary person and keypoint detection. Standard model: `models/yolo11m-pose.pt`. |
-| Fast pose model | Optional `models/yolo11n-pose.pt` for `fast_cpu`; absent weights safely fall back to the standard pose model. |
-| EduGuard object detector | Phone and configured classroom object detection from `models/EduGuard-OD-v1.pt`. |
-| Phone fallback model | Optional `models/yolo11n.pt` fallback. |
-| EduGuard CBA model | Supplementary crop behavior classifier from `models/EduGuard-CBA-v1.pt`. |
-| ByteTrack | Frame-to-frame track identity continuity. |
-| Attendance SCRFD/ArcFace | Attendance-only face detection and embedding comparison. |
-| RAG/LLM providers | Optional policy explanations with deterministic fallback. |
-
-The frontend must display the canonical behavior label supplied by the backend. It should not create a second behavior system by merging conflicting model labels.
-
-## Repository layout
+## 2. System Architecture
 
 ```text
-backend/
-  api/                 FastAPI route modules and Pydantic schemas
-  attendance/          Attendance-only face and video services
-  auth/                JWT and role dependencies
-  config/              Settings and analysis profile presets
-  database/            SQLAlchemy models and database session
-  inference/           Feature extraction, canonical state, policies, tracking
-  rag/                 Policy sources, retrieval, provider fallback
-  services/            Model loading, orchestration, annotation, evidence, reports, WebSockets
-  main.py              FastAPI app, startup, health, diagnostics
-frontend/
-  index.html           Sign-in and registration
-  classes.html         Class workspace
-  new-session.html     Monitoring source, mode, and profile selection
-  dashboard.html       Live monitoring dashboard
-  history.html         Monitoring session history
-  report.html          Session report and risk evidence
-  reports.html         Report list and exports
-  alerts.html          Risk alert review
-  attendance*.html     Attendance dashboard and workflows
-  developer.html       Protected developer observability dashboard
-  settings.html        Account, privacy, readiness, and policy settings
-  css/                 Shared and page styles
-  js/                  API client, sidebar, page behavior
-models/                Local model weight files (not committed)
-data/                  SQLite database, uploads, evidence, reports, output video
-docs/                  Architecture, security, attendance, and redesign documentation
-evaluation/            Annotation schema and evaluation documentation
-scripts/               Model checks, video runners, diagnostics, cleanup, benchmarks
-tests/unit/             Deterministic unit tests
-tests/integration/     API, pipeline, WebSocket, attendance, and route tests
+                 VIDEO / LIVE WEBCAM
+                         |
+                         v
+                 FASTAPI SESSION LAYER
+                         |
+                         v
+               YOLO11m-POSE + BYTETRACK
+                 |               |
+                 v               v
+            Pose Keypoints   Persistent Track IDs
+                 |               |
+                 +-------+-------+
+                         |
+                         v
+                 IDENTITY RESOLUTION
+                         |
+                         v
+              FULL-FRAME OBJECT DETECTOR
+                         |
+                         v
+              OBJECT-TO-STUDENT ASSOCIATION
+                         |
+                         v
+             POSE-PRIMARY TEMPORAL ANALYSIS
+                         |
+                         v
+              EXTENDED BEHAVIOUR RULES
+                         |
+                         v
+             MODE-AWARE TEMPORAL RISK POLICY
+                         |
+                         v
+                  EVENT GENERATION
+                         |
+             +-----------+-----------+
+             |                       |
+             v                       v
+       EVIDENCE CAPTURE       POLICY RETRIEVAL
+             |                       |
+             |                 IUB / HEC SOURCES
+             |                       |
+             |                       v
+             |                RAG EXPLANATION
+             |                       |
+             +-----------+-----------+
+                         |
+                         v
+               TEACHER REVIEW WORKSPACE
+                         |
+              +----------+----------+
+              |          |          |
+              v          v          v
+           CONFIRM    FURTHER     DISMISS
+                      REVIEW
 ```
 
-## Local setup on Windows
-
-Use Python 3.11 or 3.12 for the best compatibility with the computer-vision dependency stack.
-
-```powershell
-cd C:\Users\Dr Bia\Desktop\EduGuard-AI-v17\EduGuard-AI
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-
-Place the model weights in `models/` or change the paths in `.env`:
+The attendance subsystem operates separately:
 
 ```text
-models/EduGuard-OD-v1.pt
-models/EduGuard-CBA-v1.pt
-models/yolo11m-pose.pt
-models/yolo11n-pose.pt       # optional fast profile model
-models/yolo11n.pt            # optional phone fallback
+REFERENCE PHOTOS / LIVE CAMERA / ATTENDANCE VIDEO
+                         |
+                         v
+                 SCRFD FACE DETECTION
+                         |
+                         v
+                 ARCFACE EMBEDDINGS
+                         |
+                         v
+                SIMILARITY MATCHING
+                         |
+                         v
+              CONFIDENCE AND AMBIGUITY
+                     ASSESSMENT
+                         |
+                         v
+                 TEACHER CONFIRMATION
+                         |
+                         v
+                ATTENDANCE RECORDS
 ```
 
-Before any shared or production deployment, set a long random `SECRET_KEY`, remove real provider keys from tracked files, and keep secrets only in the local environment or a secret manager.
+## 3. Core AI Components
 
-## Running the application
+### 3.1 Pose Estimation with YOLO11m-pose
 
-Start the backend from the repository root:
+A fine-tuned YOLO11m-pose model serves as the primary person and pose perception component. It extracts person bounding boxes and 17 human body keypoints, providing the geometric information used by the primary behaviour engine.
 
-```powershell
-.\venv\Scripts\Activate.ps1
-$env:DEBUG="true"
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
-```
+The pose-primary design makes behaviour interpretation more transparent by deriving key signals from body-keypoint relationships rather than relying exclusively on a black-box behaviour classification output.
 
-Open the API docs at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The root URL `/` is not the frontend and may return `404`; use `/frontend/index.html` or the static frontend server below.
+### 3.2 Multi-Object Tracking with ByteTrack
 
-In a second terminal, serve the frontend:
+ByteTrack maintains track identities across consecutive frames. Since tracker IDs can change after missed detections or occlusion, EduGuard AI includes an identity-resolution mechanism to associate reappearing tracks with recently observed identities.
 
-```powershell
-cd C:\Users\Dr Bia\Desktop\EduGuard-AI-v17\EduGuard-AI\frontend
-python -m http.server 5500
-```
+A confirmation gate prevents short-lived detections from immediately becoming persistent student records. Monitoring observations, event histories, and reports use confirmed canonical track identities rather than treating every raw tracker ID as a separate student.
 
-Then open [http://127.0.0.1:5500/index.html](http://127.0.0.1:5500/index.html). The frontend calls `http://127.0.0.1:8000` by default. If the backend is already running, do not start a second process on port 8000; Windows reports error `10048` because the address is already in use.
+Student labels such as `Student-003` are anonymous monitoring identifiers, not face identities.
 
-The frontend can also be opened from FastAPI at [http://127.0.0.1:8000/frontend/index.html](http://127.0.0.1:8000/frontend/index.html), but the separate port 5500 server is the clearest development setup.
+### 3.3 Object Detection: EduGuard-OD-v1
 
-## Environment configuration
+A dedicated full-frame object detector identifies relevant classroom objects and provides additional evidence for behaviour interpretation.
 
-Important settings include:
+The documented detector classes are:
 
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `ENVIRONMENT` | `development`, `testing`, or `production` | `development` |
-| `DEBUG` | FastAPI/debug behavior | `true` |
-| `DATABASE_URL` | SQLAlchemy database URL | SQLite in `data/eduguard.db` |
-| `INFERENCE_DEVICE` | `cpu` or `cuda` | `cpu` |
-| `ANALYSIS_PROFILE` | Default CPU profile | `balanced_cpu` |
-| `CORS_ORIGINS` | Allowed browser origins | local development origins |
-| `SECRET_KEY` | JWT signing secret | development placeholder; replace it |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | JWT lifetime | `480` |
-| `MAX_UPLOAD_MB` | Upload size limit | `500` |
-| `VIDEO_RETENTION_DAYS` | Uploaded/evidence video retention | `30` |
-| `BIOMETRIC_RETENTION_DAYS` | Face embedding retention | `365` |
-| `ALLOW_BIOMETRIC_ENROLLMENT` | Attendance enrollment switch | `true` |
-| `GEMINI_API_KEY`, `GROQ_API_KEY`, `LLAMA_BASE_URL` | Optional explanation providers | empty/unconfigured |
+| # | Object class | # | Object class |
+|---:|---|---:|---|
+| 1 | Mobile phone | 11 | Lecture notes |
+| 2 | Book | 12 | Markers |
+| 3 | Calculator | 13 | Mouse |
+| 4 | Laptop | 14 | PC |
+| 5 | Bag | 15 | Pen |
+| 6 | Pencil | 16 | Screen |
+| 7 | Charging cable | 17 | Student ID card |
+| 8 | Earphones | 18 | Wallet |
+| 9 | Glasses | 19 | Watch |
+| 10 | Keyboard | 20 | Water bottle |
 
-Thresholds in `backend/config/settings.py` are engineering defaults and require validation against labelled data before production use. Changing a threshold is a policy decision and should be recorded with the model/configuration version.
+Detected objects are associated with nearby person tracks using spatial proximity. Object presence and object usage are treated as separate signals: for example, detecting a phone near a student does not by itself establish that the student is using it.
 
-## CPU profiles and scheduling
+### 3.4 Behaviour Recognition
 
-The profile is stored on each monitoring session, so a history record remains reproducible even if the global default changes later.
+EduGuard AI combines pose-primary temporal analysis with an additive extended-rule engine. The primary behaviour label and secondary behaviour flags are deliberately separated: a student can have a primary label such as `Writing` while also having a phone detected nearby.
 
-```python
-fast_cpu       = pose every 3 frames, objects every 8 frames, max dimension 416
-balanced_cpu   = pose every 2 frames, objects every 5 frames, max dimension 640
-high_accuracy  = pose every frame, objects every frame, max dimension 768
-```
+The documented behaviour categories and flags are:
 
-Tracking still updates every frame using the latest available detections. The behavior engine consumes the canonical temporal state rather than producing a new expensive model result on every frame. The live UI should not imply that every source frame receives a fresh pose and object inference result.
+| # | Behaviour | Analysis approach |
+|---:|---|---|
+| 1 | Focused | Pose-based evidence of forward or attentive posture |
+| 2 | Writing | Head-down posture combined with active wrist movement |
+| 3 | Looking Away | Persistent sideways head-orientation proxy |
+| 4 | Raising Hand | Wrist position relative to shoulder |
+| 5 | Standing | Torso geometry relative to the student's baseline |
+| 6 | Turning Around | Stronger and more persistent head-orientation change |
+| 7 | Sleeping | Sustained head-down posture with minimal wrist activity |
+| 8 | Reading | Head-down posture with nearby book or notes and non-writing wrist activity |
+| 9 | Mobile Phone | Associated phone detection, with usage assessed separately |
+| 10 | Laptop | Associated laptop detection, with usage assessed separately |
+| 11 | Earphones | Earphone object association |
+| 12 | Peer Interaction | Proximity and orientation between student tracks |
+| 13 | Group Interaction | Multi-student proximity and interaction cues |
+| 14 | Object Interaction | Hand proximity to an associated object |
 
-The selected profile is validated by `POST /sessions`. Invalid values are rejected; accepted values are `fast_cpu`, `balanced_cpu`, and `high_accuracy`. The model loader applies the profile when starting both uploaded-video and live-camera processing.
+**Behaviour classifier:** The supplementary EduGuard-CBA-v1 classifier has seven documented classes: `Looking_Forward`, `Raising_Hand`, `Reading`, `Sleeping`, `Standing`, `Turning_Around`, and `Writing`. It is optional and does not override the pose-primary behaviour label.
 
-For a useful performance report, record at least:
+*The supplied implementation documentation explicitly identifies 14 named primary/extended behaviour categories. The seven classifier outputs overlap with these categories; they are not seven additional unique behaviours.*
+
+### 3.5 Temporal Behaviour Analysis
+
+Behaviour decisions use observations across multiple frames rather than treating each frame as an independent final judgement.
+
+The pose-primary engine derives image-space geometric signals, including:
+
+- Head orientation relative to shoulder position and width.
+- Head-down movement relative to an upright reference.
+- Wrist displacement over recent frames.
+- Raised-wrist detection to distinguish gestures from writing-like movement.
+- Temporal persistence and label stabilisation.
+
+A temporal stabiliser reduces label flicker by considering recent behaviour history before changing the displayed label. When keypoints are missing or insufficient, the engine can return `insufficient_evidence` rather than inventing a behaviour.
+
+The extended rule engine adds secondary flags without mutating the primary label.
+
+## 4. Risk Assessment and Event Generation
+
+EduGuard AI uses a deterministic, configurable, mode-aware risk policy. Model confidence is not treated as the probability that a student has committed misconduct.
+
+The documented default alert conditions are:
+
+| Condition | Classroom Mode | Exam Mode |
+|---|---|---|
+| Mobile phone detected or in use | High-risk alert | High-risk alert |
+| Confirmed Turning Around | Not an alert trigger | High-risk alert |
+| Sleeping sustained for 5 seconds | High-risk alert | Not an alert trigger |
+| Earphones sustained for 3 seconds | High-risk alert | Not an alert trigger |
+| Insufficient pose evidence | Uncertain | Uncertain |
+| Other observations | Evaluated under configured policy | Evaluated under configured policy |
+
+The distinction between modes allows the system to apply different monitoring rules to classroom engagement and examination integrity.
+
+### Temporal Event Management
+
+The event engine converts continuing risk observations into reviewable events through:
+
+- Event deduplication and merging.
+- Start and end video timestamps.
+- Cooldown periods to prevent repeated alerts for the same continuing pattern.
+- Event closure at the end of processing.
+- Evidence snapshots associated with persisted events.
+
+Each persisted event can retain its detected reasons, associated track, risk information, and evidence image.
+
+## 5. Evidence-Based Explainability: IUB Policy-Grounded RAG
+
+One of EduGuard AI's central contributions is the integration of a policy-aware Retrieval-Augmented Generation layer with the monitoring pipeline.
+
+The system does not ask an LLM to decide whether a student has violated a rule. Risk assessment is performed by the deterministic policy engine first. The RAG component is responsible for retrieving relevant institutional context and explaining the already-generated event.
+
+### Policy Knowledge Base
+
+The documented knowledge base contains **11 seeded sources**, comprising 10 IUB/HEC sources and one classroom mobile-phone rule. The institutional material covers relevant areas such as:
+
+- Examination Division regulations.
+- Discipline Committee context.
+- Academic Council material.
+- Plagiarism and research-integrity guidance.
+- Relevant classroom monitoring rules.
+
+Sources carry scope and status information so the system can distinguish authoritative institutional material from narrower classroom rules.
+
+### RAG Explanation Workflow
 
 ```text
-decode_ms
-pose_ms
-object_detection_ms
-tracking_ms
-behavior_ms
-database_ms
-annotation_ms
-encoding_ms
-total_ms
-processing_fps
+       DETECTED AND PERSISTED EVENT
+                    |
+                    v
+          DETERMINISTIC RISK POLICY
+                    |
+                    v
+           EVENT REASONS AND EVIDENCE
+                    |
+                    v
+             POLICY RETRIEVAL
+                    |
+                    v
+        RELEVANT IUB / HEC SOURCES
+                    |
+                    v
+           CONTEXTUALIZED PROMPT
+                    |
+                    v
+          OPTIONAL LLM GENERATION
+                    |
+                    v
+        STRUCTURED EVENT EXPLANATION
 ```
 
-Compare profiles using the same video, CPU power plan, resolution, model weights, and background load. The current 70/120/330 second figures are useful project measurements, but they should be replaced by repeatable median and percentile benchmarks before being presented as formal evaluation results.
+The generated explanation follows four structured sections:
 
-## API surface
+| Section | Purpose |
+|---|---|
+| Evidence | Describes the observations recorded by the monitoring system |
+| Applicable Policy | Identifies relevant retrieved institutional or classroom guidance |
+| Reasoning | Explains the relationship between the evidence and retrieved context |
+| Recommended Action | Suggests an appropriate human review step |
 
-All routes below except `/health`, authentication routes, and static assets require a bearer token. Records are owner-scoped by the authenticated user.
+### LLM Provider Integration
 
-### Authentication
+The explanation service supports optional providers:
 
-```text
-POST /auth/register
-POST /auth/login
-GET  /auth/me
-```
+- Google Gemini.
+- Groq.
+- Local Llama through an Ollama-style server.
 
-The login response supplies the JWT used as `Authorization: Bearer <token>`.
+The provider chain attempts configured services with a timeout. If no provider is configured or all providers fail, a deterministic explanation fallback is generated and the unavailability of the LLM is recorded honestly.
 
-### Classes and monitoring sessions
+**Important distinction:** The language model explains the event; it does not create the risk decision, establish intent, or impose a disciplinary penalty.
 
-```text
-POST /classes
-GET  /classes
-GET  /classes/{class_id}
+## 6. Human-in-the-Loop Review and Auditability
 
-POST /sessions
-GET  /sessions
-GET  /sessions/history
-GET  /sessions/{session_id}
-POST /sessions/{session_id}/end
-GET  /sessions/{session_id}/students
-POST /sessions/{session_id}/tracks/{track_id}/role
-GET  /sessions/{session_id}/summary
-GET  /sessions/{session_id}/timeline-data
-GET  /sessions/{session_id}/tracks/{track_id}/timeline
-```
+Automated observations are not treated as final findings. Teachers can review an event and record one of the supported decisions:
 
-`POST /sessions` accepts the session mode, source type, optional class, session name, and `analysis_profile`.
+- `CONFIRMED_CHEATING`
+- `SUSPICIOUS_FURTHER_REVIEW`
+- `DISMISSED_FALSE_ALARM`
 
-### Uploaded video and live monitoring
+The original AI event remains separate from the teacher's review. Review records are immutable, and a second review of the same event is refused. Review actions are also recorded in the audit log.
 
-```text
-POST /videos/{session_id}/upload
-POST /videos/{session_id}/process
-POST /videos/{session_id}/process-pose-primary
-GET  /videos/{session_id}/file
-GET  /videos/{session_id}/output-file
-GET  /videos/{session_id}/report.csv
+This separation preserves the distinction between:
 
-POST /live/{session_id}/start
-POST /live/{session_id}/frame
-POST /live/{session_id}/stop
-WS   /ws/sessions/{session_id}
-```
+1. What the computer vision system observed.
+2. What the deterministic risk policy flagged.
+3. What the policy explanation retrieved and communicated.
+4. What the human reviewer ultimately decided.
 
-The WebSocket can publish canonical frame state, alerts, annotated frames, errors, and completion. It is an in-memory connection manager and is intended for a single-process development deployment; a multi-worker production deployment needs a shared broker or equivalent fan-out layer.
+## 7. Face-Recognition Attendance
 
-### Events, evidence, explanations, and reports
+EduGuard AI includes a separate attendance subsystem using InsightFace's SCRFD face detector and ArcFace embeddings.
 
-```text
-GET  /events/session/{session_id}
-GET  /events/all
-GET  /events/{event_id}
-POST /events/{event_id}/review
-GET  /events/{event_id}/evidence.jpg
-GET  /events/{event_id}/policy
-POST /rag/explain/{event_id}
-```
+### Enrollment and Recognition
 
-### Attendance
+Teachers can register students using reference photographs. The system extracts face embeddings and compares observed faces against registered student representations using cosine similarity.
 
-```text
-GET    /attendance/status
-GET    /attendance/students
-POST   /attendance/students
-DELETE /attendance/students/{student_id}
-DELETE /attendance/students/{student_id}/biometric-data
-POST   /attendance/students/{student_id}/photos
-POST   /attendance/identify-image
-POST   /attendance/identify-image/confirm
-POST   /attendance/live/start
-POST   /attendance/live/{session_id}/frame
-POST   /attendance/live/{session_id}/stop
-POST   /attendance/live/{session_id}/clear
-POST   /attendance/video/upload
-POST   /attendance/video/{session_id}/start
-GET    /attendance/video/{session_id}/progress
-POST   /attendance/video/{session_id}/cancel
-GET    /attendance/sessions
-GET    /attendance/sessions/{session_id}
-GET    /attendance/sessions/{session_id}/report.csv
-POST   /attendance/records/{record_id}/confirm
-POST   /attendance/records/{record_id}/reject
-PATCH  /attendance/records/{record_id}
-```
+Uncertain or ambiguous matches are not silently accepted as confirmed identities; they can be sent for teacher review.
 
-### Health and diagnostics
+### Attendance Methods
 
-```text
-GET /health
-GET /developer/diagnostics
-```
+| Method | Functionality |
+|---|---|
+| Image-based attendance | Identify faces in an uploaded image and confirm selected matches |
+| Live-camera attendance | Process camera frames and mark students present after repeated recognition |
+| Video-based attendance | Sample uploaded video and produce attendance records for registered students |
 
-`/health` is a safe service health check. `/developer/diagnostics` is read-only but protected and can expose model paths and runtime configuration to authenticated workspace users.
+Attendance records support statuses such as `PRESENT`, `ABSENT`, `UNKNOWN`, `LOW_CONFIDENCE`, `MANUALLY_CONFIRMED`, and `REJECTED`.
 
-## Data and persistence
+Face-recognition attendance is separate from anonymous student tracking in the monitoring pipeline.
 
-The default database is SQLite. Core monitoring tables store users, classes, sessions, tracks, risk events, audit entries, and session summaries. Attendance tables are separate: `attendance_students`, `student_face_embeddings`, `attendance_sessions`, and `attendance_records`.
+## 8. Full-Stack Software Engineering
 
-Media is stored under `data/` by owner/session scope:
+EduGuard AI is not only a collection of AI models. It integrates the perception and reasoning components into a full-stack application with authentication, data persistence, real-time communication, reporting, and administrative controls.
 
-```text
-data/eduguard.db
-data/uploads/
-data/output_videos/
-data/evidence/
-data/reports/
-data/attendance_uploads/
-```
+### Backend
 
-Do not commit real classroom videos, face images, embeddings, generated reports containing personal data, or model weights. Retention configuration and the cleanup script are intended to reduce unnecessary storage; verify deletion behavior against the deployment policy before relying on it operationally.
+| Technology | Role |
+|---|---|
+| Python | Core application and AI pipeline |
+| FastAPI | REST API and WebSocket services |
+| SQLAlchemy | Database ORM |
+| SQLite | Default relational database |
+| Pydantic | Request validation and configuration |
+| JWT | Authentication |
+| OpenCV | Video processing and evidence annotation |
+| PyTorch / Ultralytics | Deep learning and YOLO inference |
+| InsightFace / ONNX Runtime | Face recognition |
 
-## Security and privacy
+### Frontend
 
-- Passwords are hashed; JWTs are used for API authentication.
-- Database objects and media access are checked against the authenticated owner.
-- Developer diagnostics require authentication and are read-only; they do not grant administrative permissions.
-- Attendance biometrics are isolated from monitoring data and have a deletion endpoint.
-- Uploaded media and evidence should be treated as sensitive personal data.
-- Use HTTPS, a secret manager, restricted CORS, short-lived tokens, and a production database outside local development.
-- Rotate any provider key that has appeared in a working tree, terminal output, screenshot, or shared archive.
-- Run the repository secret scanner before publishing:
+| Technology | Role |
+|---|---|
+| React 19 | Component-based user interface |
+| JavaScript / JSX | Frontend application logic |
+| HTML and CSS | Structure and styling |
+| esbuild | Frontend bundling and build |
+| Native WebSocket | Real-time monitoring updates |
+| Browser Media APIs | Live camera access |
 
-```powershell
-gitleaks detect --source . --redact
-```
+### Main Application Modules
 
-See [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) and [docs/ATTENDANCE_DESIGN.md](docs/ATTENDANCE_DESIGN.md).
+- **Teacher Workspace:** Classroom sessions, examination sessions, monitoring dashboards, alerts, event history, and reports.
+- **Live Monitoring:** Camera-frame processing and real-time track and behaviour updates.
+- **Video Analysis:** Background video processing, annotated output, evidence images, and CSV reports.
+- **Attendance Management:** Student enrollment, face recognition, attendance sessions, and analytics.
+- **Policy Explanation:** Retrieved policy context and structured event explanations.
+- **Project Assistant:** Retrieval-based assistant for project information and teacher guidance.
+- **Developer Console:** Diagnostics, configuration, provider testing, user management, retention controls, and audit logs.
 
-## Testing and verification
+## 9. Database, Reporting, and Evidence
 
-Run deterministic tests from the repository root:
+The documented database design contains 16 SQLAlchemy tables across monitoring, platform management, and attendance.
 
-```powershell
-.\venv\Scripts\Activate.ps1
-$env:DEBUG="true"
-pytest tests\unit -q
-pytest tests\integration -q
-```
+Monitoring records include users, classes, sessions, canonical student tracks, behaviour observations, state snapshots, risk events, evidence, teacher reviews, audit logs, policy documents, and project profiles. Attendance has separate student, face-embedding, session, and attendance-record tables.
 
-Useful targeted tests include:
+The system supports:
 
-```powershell
-pytest tests\unit\test_analysis_profiles.py -q
-pytest tests\unit\test_exam_mode_policy.py -q
-pytest tests\unit\test_canonical_state.py -q
-pytest tests\integration\test_live_routes.py -q
-pytest tests\integration\test_websocket.py -q
-pytest tests\integration\test_api_flow.py -q
-```
+- Annotated output videos for uploaded-video analysis.
+- Evidence snapshot images associated with monitoring events.
+- Per-session CSV reports.
+- Attendance CSV exports.
+- Session history and aggregate reporting.
+- Behaviour timelines and track-level monitoring history.
+- Audit records for important review and administrative actions.
 
-Model and video checks:
+Evidence snapshots are still images; the documented implementation does not claim to generate video clips for every event.
 
-```powershell
-python scripts\verify_models.py
-python scripts\test_pose_to_cba.py --dir samples
-python scripts\run_video.py --video "path\to\video.mp4" --mode EXAM_MODE --annotate
-python scripts\diagnose_tracking.py --video "path\to\video.mp4"
-python scripts\diagnose_crops.py --video "path\to\video.mp4" --max-samples 20
-```
+## 10. Evaluation and Performance Reporting
 
-The automated suite verifies contracts and deterministic behavior. It cannot prove model accuracy without representative labelled classroom and exam media. If an integration test expects progressive annotated-frame messages while CPU uploaded-video processing intentionally suppresses them, treat that as an explicit contract decision and update the test or implementation deliberately.
+The implementation documentation describes configurable processing profiles:
 
-## Evaluation plan
+| Profile | Intended use |
+|---|---|
+| `fast_cpu` | Reduced inference frequency and resolution for faster CPU processing |
+| `balanced_cpu` | Default balance between processing cost and visual detail |
+| `high_accuracy` | More frequent inference at higher image resolution |
 
-The `evaluation/` directory contains the annotation schema and evaluation notes. A defensible AI evaluation should include:
+The project documentation also records individual development-machine observations for one test video:
 
-1. Consent-cleared classroom and exam images/videos.
-2. Frame sampling with source video, timestamp, and split metadata.
-3. Human labels for person boxes, objects, identity, behavior, and risk-relevant events.
-4. Train, validation, and held-out test splits grouped by source video.
-5. Precision, recall, F1, confusion matrix, missed-event rate, false alerts per hour, and attendance identification accuracy.
-6. Separate evaluation of known students, unknown people, low-quality faces, occlusion, lighting, camera angle, and crowded scenes.
-7. CPU profile comparison using identical media and repeated runs.
+| Profile | Recorded processing time |
+|---|---:|
+| `fast_cpu` | About 70 seconds |
+| `balanced_cpu` | About 120 seconds |
+| `high_accuracy` | About 330 seconds |
 
-The workflow is:
+These are single development observations, not controlled benchmarks or hardware-independent performance claims.
 
-```text
-Provide consent-cleared media
-  -> extract and sample frames
-  -> generate preliminary model labels
-  -> human review and correction
-  -> calculate metrics
-  -> publish benchmark report with model/config versions
-```
+No model accuracy, precision, recall, or detection-rate figures are claimed in this README because the supplied implementation documentation does not provide a validated quantitative evaluation for those metrics.
 
-Preliminary model predictions are not ground truth. A human must verify labels before any accuracy claim is included in the SRS, SDD, thesis, viva, or portfolio.
+## 11. Security, Privacy, and Responsible Use
 
-## SRS and SDD handoff outline
+EduGuard AI is designed as a supervised decision-support system. Its architecture includes several safeguards:
 
-This repository can support the following documentation structure.
+- Password hashing and JWT-based authentication.
+- Role-based access for teachers, developers, and administrators.
+- Teacher-level ownership checks on records.
+- Authenticated WebSocket access.
+- Separate storage of AI events and human review decisions.
+- Audit logging for reviews and important administrative actions.
+- Configurable retention of uploaded videos, evidence, and biometric data.
+- Separate deletion of student biometric data.
+- Server-side validation of attendance confirmation results.
+- Policy-grounded explanations that must not invent institutional rules.
 
-### Software Requirements Specification
+The documented default retention periods are 30 days for video and evidence files and 365 days for biometric data. These are configurable defaults, not universal retention requirements.
 
-- Purpose, scope, stakeholders, and terminology.
-- Functional requirements for authentication, classes, monitoring, alerts, evidence, reports, attendance, privacy, and developer observability.
-- Non-functional requirements for performance, availability, security, usability, accessibility, auditability, and data retention.
-- User roles: teacher/owner, developer/admin, and unauthenticated visitor.
-- API contracts, validation rules, error behavior, and state transitions.
-- Mode-specific policy rules and human-review boundaries.
-- Dataset, consent, and evaluation requirements.
+A monitoring alert is not proof of misconduct. Final interpretation and consequential decisions must remain under appropriate human oversight.
 
-### Software Design Description
+## 12. Limitations and Future Work
 
-- System context and architecture diagram.
-- Frontend page map and shared UI components.
-- FastAPI route and dependency structure.
-- Database entities and owner-scoped relationships.
-- Inference pipeline sequence and scheduling profiles.
-- Canonical behavior state and temporal reasoning.
-- Risk event lifecycle, evidence capture, WebSocket messages, and report generation.
-- Attendance isolation and biometric deletion flow.
-- Deployment topology, configuration, logging, monitoring, and recovery.
+### Known Limitations
 
-Use [docs/EDUGUARD_AI_ARCHITECTURE.md](docs/EDUGUARD_AI_ARCHITECTURE.md), [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md), [docs/ATTENDANCE_DESIGN.md](docs/ATTENDANCE_DESIGN.md), and [docs/FRONTEND_REDESIGN_HANDOFF.md](docs/FRONTEND_REDESIGN_HANDOFF.md) as supporting documents.
+- Pose-derived head orientation and standing are image-space estimates, not full 3D pose or intent recognition.
+- Identity stitching is heuristic and may be affected by close interactions or prolonged occlusion.
+- Object association uses spatial proximity and cannot independently prove ownership or usage.
+- Behaviour and risk thresholds are configurable engineering defaults, not scientifically validated universal thresholds.
+- Face-recognition thresholds require broader validation across lighting, pose, camera quality, and demographic variation.
+- Live processing performance depends on hardware and may be constrained on CPU-only systems.
+- The policy knowledge base is limited to its indexed institutional and classroom sources; retrieved context should not be treated as a substitute for official policy interpretation.
+- The current architecture uses SQLite and in-memory processing jobs and is intended for a project-scale deployment rather than an unmodified large-scale cloud deployment.
 
-## Known limitations and next priorities
+### Future Directions
 
-- Current timings are single-project measurements, not statistically repeated benchmarks.
-- Model accuracy, risk thresholds, attendance thresholds, and false-alert rates require a consent-cleared labelled dataset.
-- SQLite and the in-memory WebSocket manager are suitable for a single-process FYP demonstration, not horizontal production scaling.
-- Live camera and model performance depend strongly on the host CPU and browser camera permissions.
-- RAG providers are optional; deterministic explanations are used when providers are unavailable.
-- Cleanup and retention jobs must be scheduled in deployment; configuration alone does not guarantee deletion.
-- Real model weights must remain outside source control.
+- Quantitative evaluation of behaviour recognition and object detection on independently annotated datasets.
+- Robustness testing across classrooms, camera placements, lighting conditions, and student densities.
+- Improved temporal modelling for subtle and complex behaviours.
+- Stronger multi-person re-identification under occlusion.
+- More rigorous evaluation of object-to-student association.
+- Retrieval-quality and faithfulness evaluation for institutional policy explanations.
+- Validation of attendance recognition thresholds across varied real-world conditions.
+- Expanded deployment support and scalable job processing.
+- More comprehensive explainability and reviewer-feedback analysis.
 
-Recommended next engineering steps are repeatable profile benchmarking, migrations for production database changes, structured JSON logs, durable background-job state, retry/cancellation recovery, automated browser checks, and a labelled evaluation set.
+## 13. Project Contribution
 
-## License and responsible use
+EduGuard AI brings several interconnected capabilities into one software engineering and AI research platform:
 
-Add the project license and institutional data-use approval before public distribution. Obtain consent for visible faces, limit access to authorized staff, retain only what is needed, and provide a human review path for every alert and attendance decision.
+1. **Pose-primary temporal perception:** Behaviour analysis grounded in interpretable pose geometry and temporal persistence.
+2. **Complementary object intelligence:** Object detection and student association provide additional evidence beyond posture alone.
+3. **Mode-aware risk assessment:** Classroom and examination monitoring use distinct, configurable alert policies.
+4. **Institutional-policy-grounded RAG:** Retrieved IUB/HEC context supports structured explanations of flagged events.
+5. **Human-centred decision support:** Evidence, AI observations, explanations, and teacher decisions remain distinguishable and auditable.
+6. **Integrated attendance:** SCRFD and ArcFace provide a separate face-recognition attendance workflow.
+7. **Complete application engineering:** A React and FastAPI application connects inference, persistence, authentication, reporting, real-time updates, and administrative controls.
 
+The broader objective is to demonstrate how computer vision, temporal reasoning, institutional knowledge retrieval, and human oversight can be integrated into a practical and explainable educational monitoring system.
+
+---
+
+
+[GitHub](https://github.com/hamaylzahid) · [LinkedIn](https://www.linkedin.com/in/hamaylzahid/)
+
+---
+
+<div align="center">
+
+**EduGuard AI**
+
+*From visual observations to policy-grounded explanations and human-reviewed decisions.*
+
+</div>
