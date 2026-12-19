@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+*.pyc
+*.log
+data/uploads/
+data/attendance_uploads/
+data/evidence/
+data/output_videos/
+data/reports/
+
+# Private and generated runtime data
+/data/
+
+# Duplicate model copies (canonical weights are in /models)
+/scripts/models/*.pt
+
+# Local Ultralytics configuration
+/Ultralytics/settings.json
+
+/Ultralytics/settings.json
+
+/venv/
+/Ultralytics/

@@ -1,0 +1,64 @@
+# EduGuard AI — Threshold Registry
+#
+# Every value here is PROVISIONAL unless status is VERIFIED.
+# "VERIFIED" means backed by actual measurement/ground truth — none currently are.
+# Do not cite any of these numbers as scientifically established in reports,
+# the README, or the RAG explanation layer.
+
+association:
+  max_distance_px:
+    value: 250.0
+    status: PROPOSED
+    controls: "Max centroid distance (pixels) for associating an OD object detection to a tracked person"
+    source: "Carried over from prototype heuristic; never validated with ground truth"
+    tunable_without_code_change: true
+
+temporal:
+  buffer_seconds:
+    value: 30.0
+    status: PROPOSED
+    controls: "Rolling window size for the per-track observation buffer"
+  min_persistence_seconds:
+    value: 6.0
+    status: PROPOSED
+    controls: "Minimum sustained duration of a behavior before it can raise risk (single-brief-behavior protection, spec §16)"
+  min_occurrences:
+    value: 3
+    status: PROPOSED
+    controls: "Minimum repeated occurrences within buffer window required before escalation"
+  risk_decay_half_life_seconds:
+    value: 15.0
+    status: PROPOSED
+    controls: "Exponential decay half-life used for gradual HIGH->LOW risk decay (engineering model, not a validated scientific law)"
+
+event:
+  cooldown_seconds:
+    value: 20.0
+    status: PROPOSED
+    controls: "Minimum time after an event closes before a new event can open for the same track"
+  dedup_gap_seconds:
+    value: 5.0
+    status: PROPOSED
+    controls: "Observations for the same track/behavior within this gap are merged into a single event instead of duplicated"
+
+risk:
+  threshold_medium:
+    value: 0.35
+    status: PROPOSED
+  threshold_high:
+    value: 0.60
+    status: PROPOSED
+  threshold_critical:
+    value: 0.85
+    status: PROPOSED
+  note: >
+    These are 0-1 boundaries on the internal risk score, not calibrated
+    probabilities of misconduct. See documentation/limitations.md.
+
+evidence:
+  clip_seconds_before:
+    value: 5.0
+    status: PROPOSED
+  clip_seconds_after:
+    value: 5.0
+    status: PROPOSED

@@ -1,0 +1,51 @@
+# EduGuard AI — dependencies
+#
+# Section A (VERIFIED working in this build's dev environment):
+# Section A (VERIFIED working in this build's dev environment):
+pydantic>=2.6
+pydantic-settings>=2.2
+sqlalchemy>=2.0
+pytest>=8.0
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+passlib[bcrypt]>=1.7
+bcrypt==4.0.1              # NOTE: passlib 1.7.4 is unmaintained and breaks with bcrypt>=4.1 (raises
+                            # "password cannot be longer than 72 bytes" instead of truncating, and
+                            # fails its own version probe). Pinned here after hitting this for real
+                            # in this build — do not upgrade bcrypt without re-testing auth.
+python-jose[cryptography]>=3.3
+email-validator>=2.1
+httpx>=0.27                # needed by fastapi.testclient
+
+# Section B (required for Phase 1/2 model integration — CONFIRMED loadable
+# by the user against real EduGuard-OD-v1.pt / EduGuard-CBA-v1.pt weights on
+# their own machine; not exercised inside this sandbox, which has neither
+# the weights nor ultralytics installed):
+ultralytics>=8.3          # YOLO11-Pose, EduGuard-OD-v1, EduGuard-CBA-v1, ByteTrack
+lap>=0.5.12                # ByteTrack's linear-assignment solver — ultralytics otherwise
+                            # tries to auto-install this at runtime on first .track() call,
+                            # which triggers an uvicorn --reload restart mid-request. Pinned
+                            # explicitly after hitting this for real; install it up front.
+opencv-python-headless>=4.9
+numpy>=1.26
+pillow>=10.0
+
+# Section C (backend API — remaining, not yet needed by anything built so far):
+alembic>=1.13
+
+# Section D (RAG — optional per-provider SDKs; only the provider you
+# actually configure in .env needs to be installed):
+openai>=1.0.0              # OpenAI / Codex SDK
+google-generativeai>=0.5   # Gemini
+groq>=0.9                  # Groq
+requests>=2.31             # Llama via Ollama-compatible HTTP endpoint
+sentence-transformers>=2.6 # for local retrieval embeddings (PROPOSED, not yet built)
+chromadb>=0.5               # PROPOSED vector store for the RAG knowledge base (not yet built)
+
+# Section E (optional, per spec §30 — never required for core system):
+# insightface
+# mediapipe
+
+# Section F (video evidence clips, spec §28):
+# ffmpeg-python>=0.2       # requires ffmpeg binary on PATH

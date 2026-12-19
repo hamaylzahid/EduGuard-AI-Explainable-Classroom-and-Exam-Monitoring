@@ -1,0 +1,4 @@
+title = "EduGuard AI secret scanning"
+
+[allowlist]
+paths = ["^\.env\.example$", "^docs/", "^documentation/"]

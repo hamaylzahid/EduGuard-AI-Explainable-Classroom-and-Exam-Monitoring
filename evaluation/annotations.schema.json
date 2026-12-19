@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["image", "video_id", "frame_index", "objects"],
+  "properties": {
+    "image": {"type": "string"},
+    "video_id": {"type": "string"},
+    "frame_index": {"type": "integer", "minimum": 0},
+    "objects": {"type": "array", "items": {"$ref": "#/$defs/object"}}
+  },
+  "$defs": {
+    "object": {
+      "type": "object",
+      "required": ["track_id", "bbox", "behavior", "risk_level"],
+      "properties": {
+        "track_id": {"type": ["string", "integer"]},
+        "bbox": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+        "behavior": {"enum": ["Focused", "Writing", "Looking Away", "Raising Hand", "Group Interaction", "Insufficient Evidence", "Unknown"]},
+        "risk_level": {"enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL", "UNCERTAIN"]},
+        "phone_present": {"type": "boolean"}
+      }
+    }
+  }
+}

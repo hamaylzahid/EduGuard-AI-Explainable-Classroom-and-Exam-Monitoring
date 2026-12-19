@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" role="img" aria-labelledby="title desc">
+  <title id="title">EduGuard AI architecture</title><desc id="desc">Architecture flow from browser video sources through FastAPI, computer vision and risk analysis to evidence, attendance and reports.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071d42"/><stop offset=".55" stop-color="#123b76"/><stop offset="1" stop-color="#df6b5c"/></linearGradient>
+    <linearGradient id="client" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9f2ff"/><stop offset="1" stop-color="#cbdfff"/></linearGradient>
+    <linearGradient id="api" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4faf3"/><stop offset="1" stop-color="#bcebdc"/></linearGradient>
+    <linearGradient id="vision" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6e8"/><stop offset="1" stop-color="#ffe0ad"/></linearGradient>
+    <linearGradient id="output" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0f2"/><stop offset="1" stop-color="#ffcbd4"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#00132f" flood-opacity=".22"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9z" fill="#91b5e9"/></marker>
+    <style>.title{font:700 31px Arial,sans-serif;fill:#fff}.sub{font:400 15px Arial,sans-serif;fill:#dbe8ff}.section{font:700 13px Arial,sans-serif;letter-spacing:2px;fill:#91b5e9}.node{font:700 16px Arial,sans-serif;fill:#09234b}.small{font:400 12px Arial,sans-serif;fill:#466283}.line{stroke:#91b5e9;stroke-width:2.5;fill:none;marker-end:url(#arrow);opacity:.9}</style>
+  </defs>
+  <rect width="1400" height="820" rx="28" fill="#f4f7fb"/>
+  <rect x="0" y="0" width="1400" height="170" rx="28" fill="url(#bg)"/>
+  <circle cx="1190" cy="38" r="175" fill="#fff" opacity=".06"/><circle cx="1260" cy="58" r="110" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="2"/>
+  <text x="60" y="64" class="section">EDUGUARD AI · SYSTEM MAP</text><text x="60" y="108" class="title">From classroom video to trusted insight</text><text x="60" y="137" class="sub">A complete view of the monitoring, attendance, evidence and reporting pipeline.</text>
+
+  <text x="60" y="220" class="section">INPUTS &amp; EXPERIENCE</text>
+  <g filter="url(#shadow)"><rect x="60" y="245" width="235" height="120" rx="18" fill="url(#client)"/><rect x="60" y="395" width="235" height="120" rx="18" fill="url(#client)"/></g>
+  <text x="84" y="285" class="node">Browser workspace</text><text x="84" y="310" class="small">Dashboard, sessions, attendance</text><text x="84" y="332" class="small">Reports, alerts and settings</text>
+  <text x="84" y="435" class="node">Video sources</text><text x="84" y="460" class="small">Live camera streams</text><text x="84" y="482" class="small">Uploaded classroom videos</text>
+
+  <text x="365" y="220" class="section">APPLICATION SERVICES</text>
+  <g filter="url(#shadow)"><rect x="365" y="245" width="245" height="270" rx="18" fill="url(#api)"/></g>
+  <text x="390" y="285" class="node">FastAPI application</text><text x="390" y="318" class="small">JWT authentication</text><text x="390" y="344" class="small">Session &amp; class routes</text><text x="390" y="370" class="small">Attendance &amp; event routes</text><text x="390" y="396" class="small">WebSocket updates</text><text x="390" y="447" class="node">Session orchestrator</text><text x="390" y="476" class="small">Coordinates processing lifecycle</text>
+
+  <text x="680" y="220" class="section">COMPUTER VISION &amp; REASONING</text>
+  <g filter="url(#shadow)"><rect x="680" y="245" width="300" height="270" rx="18" fill="url(#vision)"/></g>
+  <text x="705" y="285" class="node">Inference pipeline</text><text x="705" y="318" class="small">Frame decoding</text><text x="705" y="344" class="small">Pose estimation + objects</text><text x="705" y="370" class="small">ByteTrack identity tracking</text><text x="705" y="396" class="small">Behavior &amp; canonical state</text><text x="705" y="447" class="node">Risk intelligence</text><text x="705" y="476" class="small">Temporal smoothing + policy rules</text>
+
+  <text x="1050" y="220" class="section">PRODUCT OUTPUTS</text>
+  <g filter="url(#shadow)"><rect x="1050" y="245" width="290" height="270" rx="18" fill="url(#output)"/></g>
+  <text x="1075" y="285" class="node">Evidence &amp; outcomes</text><text x="1075" y="318" class="small">Risk events and alerts</text><text x="1075" y="344" class="small">Annotated video &amp; snapshots</text><text x="1075" y="370" class="small">Attendance identities</text><text x="1075" y="396" class="small">CSV reports and summaries</text><text x="1075" y="447" class="node">Policy explanations</text><text x="1075" y="476" class="small">RAG / deterministic fallback</text>
+
+  <path d="M295 305h70" class="line"/><path d="M295 455h70" class="line"/><path d="M610 380h70" class="line"/><path d="M980 380h70" class="line"/>
+  <text x="60" y="595" class="section">PERSISTENCE &amp; GOVERNANCE</text>
+  <g filter="url(#shadow)"><rect x="60" y="620" width="390" height="125" rx="18" fill="#eeeaff"/><rect x="505" y="620" width="390" height="125" rx="18" fill="#eeeaff"/><rect x="950" y="620" width="390" height="125" rx="18" fill="#eeeaff"/></g>
+  <text x="88" y="662" class="node">Database</text><text x="88" y="690" class="small">Users · classes · sessions · events</text><text x="88" y="712" class="small">Attendance records · audit trail</text>
+  <text x="533" y="662" class="node">Media storage</text><text x="533" y="690" class="small">Uploaded videos · evidence snapshots</text><text x="533" y="712" class="small">Annotated output files</text>
+  <text x="978" y="662" class="node">Owner-scoped access</text><text x="978" y="690" class="small">JWT-protected API boundaries</text><text x="978" y="712" class="small">Traceable evidence and decisions</text>
+  <path d="M488 515v70H255v35" class="line"/><path d="M830 515v70H700v35" class="line"/><path d="M1170 515v70h-25v35" class="line"/>
+</svg>
