@@ -9,12 +9,18 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from backend.config.settings import settings
 from backend.database.models import Base
+from pathlib import Path
+from sqlalchemy.engine import make_url
 # Register additive Attendance tables with the same metadata. This import has
 # no relationship to monitoring-session tables or inference services.
 from backend.database import attendance_models  # noqa: F401,E402
 
 logger = logging.getLogger("eduguard.database.session")
-
+# Ensure the parent directory exists for SQLite databases.
+if settings.database_url.startswith("sqlite:///"):
+    db_path = make_url(settings.database_url).database
+    if db_path and db_path != ":memory:":
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 engine = create_engine(
     settings.database_url,
     connect_args={"check_same_thread": False} if settings.database_url.startswith("sqlite") else {},
