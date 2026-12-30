@@ -2,9 +2,6 @@
 
 # EduGuard AI
 ### Explainable Smart Classroom and Examination Monitoring System
-
-**An integrated AI-powered monitoring platform combining pose-primary temporal behaviour analysis, object detection, evidence-based risk assessment, IUB policy-grounded RAG explanations, face-recognition attendance, and human-in-the-loop review.**
-
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -15,10 +12,10 @@
 [![Computer Vision](https://img.shields.io/badge/AI-Computer_Vision-6C5CE7)]()
 [![RAG](https://img.shields.io/badge/Explainability-Policy--Grounded_RAG-8E44AD)]()
 
-**Research Project · Software Engineering · Artificial Intelligence · Computer Vision · Explainable AI**
-
-Developed at **The Islamia University of Bahawalpur (IUB), Pakistan**  
-Department of Artificial Intelligence
+<br><br>
+An integrated AI-powered monitoring platform combining pose-primary temporal behaviour analysis, object detection, evidence-based risk assessment, IUB policy-grounded RAG explanations, face-recognition attendance, and human-in-the-loop review.
+<br><br>
+<img src="https://github.com/hamaylzahid/EduGuard-AI-Explainable-Classroom-and-Exam-Monitoring/blob/main/docs/EduGuard_AI_Architecture.png">
 
 
 </div>
